@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>简约运动健身助手</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-card">
+      <div>
+        <p class="tag">运动健康 · 专业定制</p>
+        <h1>简约运动健身助手</h1>
+        <p class="subtitle">根据你的性别、年龄、身高、体重与目标，快速生成专属训练、热量与饮食方案。</p>
+      </div>
+      <div class="score-card">
+        <div>
+          <span>目标</span>
+          <strong id="goal-badge">塑形</strong>
+        </div>
+        <div>
+          <span>推荐热量</span>
+          <strong id="energy-badge">-</strong>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" id="profile-card">
+        <div class="section-title">
+          <h2>输入信息</h2>
+        </div>
+        <form id="profile-form" class="form-grid">
+          <div class="form-group">
+            <label>性别</label>
+            <select id="gender">
+              <option value="male">男</option>
+              <option value="female">女</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>年龄</label>
+            <input id="age" type="number" min="16" max="80" value="28" />
+          </div>
+          <div class="form-group">
+            <label>身高 (cm)</label>
+            <input id="height" type="number" min="140" max="220" value="170" />
+          </div>
+          <div class="form-group">
+            <label>体重 (kg)</label>
+            <input id="weight" type="number" min="40" max="140" value="65" />
+          </div>
+          <div class="form-group">
+            <label>运动目标</label>
+            <select id="goal">
+              <option value="shape">塑形</option>
+              <option value="cut">减脂</option>
+              <option value="gain">增肌</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>活动强度</label>
+            <select id="activity-level">
+              <option value="1.2">久坐 / 轻办公</option>
+              <option value="1.375">轻度活动</option>
+              <option value="1.55" selected>中度活动</option>
+              <option value="1.725">高强度活动</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="calculate-btn">生成专属方案</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card grid-2" id="metrics-card">
+        <div class="metric-card">
+          <span>BMI</span>
+          <strong id="bmi-value">-</strong>
+          <small id="bmi-status">-</small>
+        </div>
+        <div class="metric-card">
+          <span>基础代谢</span>
+          <strong id="bmr-value">-</strong>
+          <small>BMR</small>
+        </div>
+        <div class="metric-card">
+          <span>日常热量</span>
+          <strong id="tdee-value">-</strong>
+          <small>TDEE</small>
+        </div>
+        <div class="metric-card">
+          <span>目标热量</span>
+          <strong id="target-cals">-</strong>
+          <small id="target-note">-</small>
+        </div>
+      </section>
+
+      <section class="card" id="plan-card">
+        <div class="section-title">
+          <h2>专属训练计划</h2>
+          <p id="plan-intro">根据目标推荐新手友好训练安排。</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>天</th>
+                <th>训练内容</th>
+                <th>组/次 / 休息</th>
+              </tr>
+            </thead>
+            <tbody id="weekly-plan"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card grid-2" id="food-card">
+        <div>
+          <div class="section-title"><h2>食物热量计算</h2></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>食物名称</label>
+              <input id="food-name" type="text" placeholder="例如：鸡胸肉" />
+            </div>
+            <div class="form-group">
+              <label>食用重量 (g)</label>
+              <input id="food-weight" type="number" min="10" value="100" />
+            </div>
+            <div class="form-actions">
+              <button type="button" id="food-calc-btn">计算热量</button>
+            </div>
+          </div>
+          <div class="result-panel compact" id="food-result">
+            <p>结果待计算</p>
+          </div>
+        </div>
+        <div>
+          <div class="section-title"><h2>饮食建议</h2></div>
+          <div class="meal-list" id="meal-guidance"></div>
+        </div>
+      </section>
+
+      <section class="card" id="exercise-card">
+        <div class="section-title">
+          <h2>运动消耗统计</h2>
+          <p>记录跑步、器械、自重训练，自动计算单次与当日消耗。</p>
+        </div>
+        <form id="exercise-form" class="form-grid exercise-grid">
+          <div class="form-group">
+            <label>运动类型</label>
+            <select id="exercise-type">
+              <option value="run">跑步</option>
+              <option value="machine">器械训练</option>
+              <option value="bodyweight">自重训练</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>组数</label>
+            <input id="exercise-sets" type="number" min="1" value="3" />
+          </div>
+          <div class="form-group">
+            <label>次数/组</label>
+            <input id="exercise-reps" type="number" min="1" value="12" />
+          </div>
+          <div class="form-group">
+            <label>负重 (kg)</label>
+            <input id="exercise-weight" type="number" min="0" value="20" />
+          </div>
+          <div class="form-group">
+            <label>时长 (min)</label>
+            <input id="exercise-duration" type="number" min="5" value="30" />
+          </div>
+          <div class="form-group">
+            <label>公里数</label>
+            <input id="exercise-distance" type="number" min="0" value="5" step="0.1" />
+          </div>
+          <div class="form-actions">
+            <button type="button" id="exercise-calc-btn">计算消耗</button>
+          </div>
+        </form>
+        <div class="result-panel compact" id="exercise-result">
+          <p>运动结果待填写</p>
+        </div>
+        <div class="summary-box">
+          <div>
+            <span>今日总消耗</span>
+            <strong id="daily-total-cal">0 kcal</strong>
+          </div>
+          <div>
+            <span>总时长</span>
+            <strong id="daily-total-time">0 分钟</strong>
+          </div>
+          <div>
+            <span>总距离</span>
+            <strong id="daily-total-distance">0 km</strong>
+          </div>
+        </div>
+        <div class="log-wrapper" id="log-list">
+          <p class="muted">暂无运动记录</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
